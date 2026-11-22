@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# Displays DNS record type and destination for a domain's subdomains
+
+# shellcheck disable=SC2086
+check_subdomain() {
+    local sub="$1"
+    local dom="$2"
+    local ans
+    ans=$(dig "${sub}.${dom}" | grep -A1 "ANSWER SECTION:" | tail -n 1)
+    local rec_type
+    rec_type=$(echo "$ans" | awk '{print $4}')
+    local dest
+    dest=$(echo "$ans" | awk '{print $5}')
+    echo "The subdomain $sub is a $rec_type record and points to $dest"
+}
+
+if [ $# -eq 1 ]; then
+    for sub in www lb-01 web-01 web-02; do
+        check_subdomain "$sub" "$1"
+    done
+elif [ $# -eq 2 ]; then
+    check_subdomain "$2" "$1"
+fi
